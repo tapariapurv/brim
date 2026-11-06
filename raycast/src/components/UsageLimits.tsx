@@ -58,7 +58,12 @@ export function UsageLimits() {
                     <List.Item.Detail.Metadata.Label title="Resets By" text={formatResetTime(limit.resetsAt)} />
                   ) : null}
                   {estimate === null ? null : (
-                    <List.Item.Detail.Metadata.Label title="On Pace For" text={`${estimate.toFixed(0)}%`} />
+                    <List.Item.Detail.Metadata.TagList title="On Pace For">
+                      <List.Item.Detail.Metadata.TagList.Item
+                        text={`${estimate.toFixed(0)}%`}
+                        color={levelColor(estimate)}
+                      />
+                    </List.Item.Detail.Metadata.TagList>
                   )}
                 </Fragment>
               );

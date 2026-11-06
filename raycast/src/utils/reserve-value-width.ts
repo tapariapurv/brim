@@ -1,10 +1,14 @@
 import { Children, cloneElement, isValidElement, ReactElement, ReactNode } from "react";
 
-const FIGURE_SPACE = " "; // Blank, and exactly one digit wide.
+const FIGURE_SPACE = String.fromCodePoint(0x2007); // Blank, and exactly one digit wide.
 const MIN_LENGTH = 12;
-const MIN_LENGTH_WITH_ICON = 9; // "100% Used". Padding sits between the icon and the value, so keep it small.
+const MIN_LENGTH_WITH_ICON = 8; // "46% Used".
 
-type LabelProps = { text?: unknown; icon?: unknown; children?: ReactNode };
+type LabelProps = { title?: unknown; text?: unknown; icon?: unknown; children?: ReactNode };
+
+/** Padding goes after a value beside an icon, since Raycast puts the icon right next to the text. */
+const padded = (text: string, hasIcon: boolean) =>
+  hasIcon ? text.padEnd(MIN_LENGTH_WITH_ICON, FIGURE_SPACE) : text.padStart(MIN_LENGTH, FIGURE_SPACE);
 
 /**
  * Raycast can keep a row's measured width when its value changes in place, turning "46%" into "4..%"
@@ -13,11 +17,11 @@ type LabelProps = { text?: unknown; icon?: unknown; children?: ReactNode };
  */
 const reserve = (node: ReactNode): ReactNode => {
   if (!isValidElement(node)) return node;
-  const { text, icon, children } = (node as ReactElement<LabelProps>).props;
+  const { title, text, icon, children } = (node as ReactElement<LabelProps>).props;
+  // Only a TagList has both a title and children. Padding its tags would stretch their shaded boxes.
+  if (title !== undefined && children !== undefined) return node;
   return cloneElement(node as ReactElement<LabelProps>, {
-    ...(typeof text === "string" && text
-      ? { text: text.padStart(icon ? MIN_LENGTH_WITH_ICON : MIN_LENGTH, FIGURE_SPACE) }
-      : {}),
+    ...(typeof text === "string" && text ? { text: padded(text, Boolean(icon)) } : {}),
     ...(children === undefined ? {} : { children: Children.map(children, reserve) }),
   });
 };
