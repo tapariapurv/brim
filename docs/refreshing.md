@@ -79,7 +79,8 @@ The interval is yours to set in Settings > General. Claude reads are spaced and 
 Claude Code's `~/.claude/projects`, Codex's `~/.codex/sessions` and OpenCode's `~/.local/share/opencode/opencode.db` (its messages only, never its credentials) give Brim tokens by model, and Codex's also give its limits. Claude's limits need the Live Feed. OpenCode's logs have no limits, only tokens and the cost it recorded.
 
 - A provider with no signed-in account gets a card labelled Local. The first read of a large log folder can take a while; later reads only open changed files.
-- When a signed-in read fails, Brim shows the logs' limits and says so on the account.
+- When a signed-in read fails, Brim shows the logs' limits and says so on the account. An expired Claude sign-in isn't flagged while the logs fill the card, so signing in again stays optional.
+- A Local card with no use in the last 30 days says so.
 - Costs marked `est.` are tokens at LiteLLM's public API rates, refreshed daily to `~/.brim/model-prices.json`. A model it doesn't list counts toward tokens only.
 - **Local Only** for a provider in Settings → General → Local Tracking reads just its logs. A signed-in account stays saved and comes back when you turn this off.
 - **Remove Account…** on a Local card removes it. Turning on **Local Only** for that provider brings it back.

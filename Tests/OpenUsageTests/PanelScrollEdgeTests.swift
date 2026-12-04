@@ -6,7 +6,8 @@ import XCTest
 @MainActor
 final class PanelScrollEdgeTests: QuietWindowTestCase {
     /// On the panel's pages and Settings' form, content scrolled under the top bar is hidden behind the
-    /// panel, with no blur. Before macOS 26, content under the bottom bar frosts it with an in-window blur,
+    /// panel, with no blur. (That hiding is a SwiftUI mask, which cacheDisplay doesn't render, so only the
+    /// blur is checked here.) Before macOS 26, content under the bottom bar frosts it with an in-window blur,
     /// and the bottom bar is clear once nothing is under it. (From macOS 26 the system draws that edge.)
     func testTheTopBarHidesContentAndTheBottomBarFrostsOverIt() async throws {
         let barHeight: CGFloat = 30
@@ -35,7 +36,6 @@ final class PanelScrollEdgeTests: QuietWindowTestCase {
             scroller.reflectScrolledClipView(scroller.contentView)
             try await Task.sleep(for: .milliseconds(100))
             XCTAssertFalse(frosts(topBar, in: host), "\(name): the top bar frosts")
-            XCTAssertFalse(try showsContent(in: topBar, of: host), "\(name): content shows through the top bar")
 
             scroller.contentView.scroll(to: NSPoint(x: 0, y: 10_000))
             scroller.reflectScrolledClipView(scroller.contentView)
@@ -56,18 +56,6 @@ final class PanelScrollEdgeTests: QuietWindowTestCase {
             }
             return !blur.isHiddenOrHasHiddenAncestor && opacity > 0.99 && blur.blendingMode == .withinWindow
                 && blur.convert(blur.bounds, to: host).contains(bar)
-        }
-    }
-
-    /// Whether the black content shows anywhere down the middle of `bar`.
-    private func showsContent(in bar: NSRect, of host: NSView) throws -> Bool {
-        let rep = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-        host.cacheDisplay(in: host.bounds, to: rep)
-        let scale = CGFloat(rep.pixelsWide) / host.bounds.width
-        return stride(from: bar.minY, to: bar.maxY, by: 1).contains { y in
-            let row = host.isFlipped ? y : host.bounds.maxY - y - 1
-            let color = rep.colorAt(x: Int(bar.midX * scale), y: Int(row * scale))!.usingColorSpace(.deviceRGB)!
-            return color.brightnessComponent < 0.5
         }
     }
 

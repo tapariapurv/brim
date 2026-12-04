@@ -20,7 +20,7 @@ Brim isn't notarized yet. The first time you open it, macOS says it can't verify
 - **Fewer blocked Claude refreshes.** See below.
 - **OpenUsage's look, refined.** Thick pill bars on a near-solid panel, with animated levels.
 - **Cost estimates.** Today, yesterday and 30 days for Claude and ChatGPT, from your local logs at [LiteLLM's public API rates](https://github.com/BerriAI/litellm). They show what the same tokens would cost on the API, not what you pay on a plan, and are marked `est.`
-- **No sign-in needed.** Without an account, Brim reads Claude Code's, Codex's and OpenCode's local logs. A signed-in account stays the main source, and the logs step in when its read fails. Set a provider to **Local Only** to use just its logs. Removing a provider's Local card or last account stops its logs too, until you turn on Local Only.
+- **No sign-in needed.** Without an account, Brim reads Claude Code's, Codex's and OpenCode's local logs. A signed-in account stays the main source, and the logs step in when its read fails. An expired Claude sign-in isn't flagged while Claude Code's data fills the card. Set a provider to **Local Only** to use just its logs. Removing a provider's Local card or last account stops its logs too, until you turn on Local Only.
 - **Automatic updates.** Brim checks for new releases itself and installs them when you quit or restart it.
 - **Your menu bar.** Choose any metrics in Settings > General > Menu Bar Items, or right-click a metric.
 - **No analytics and no auto-updates.** Brim sends nothing to the original project. Update by rebuilding.
@@ -34,7 +34,7 @@ Anthropic allows about 30 usage requests an hour per account, shared with Claude
 - Requests are at least a minute apart when you press Refresh, 5 minutes on a schedule, and capped at 20 an hour. A press inside those limits keeps the last reading.
 - If Anthropic still pauses checks, Brim keeps showing the last reading and when it will check next.
 
-**Claude Code Live Feed** (Settings > General) goes further: it adds a status line to Claude Code that saves your 5-hour and weekly limits to `~/.brim/claude-feed.json`, with no request to Anthropic. It updates while Claude Code is active, and the API is then read about every 30 minutes for the other rows. Use it with one Claude login in Brim, the same one Claude Code uses. It won't replace a status line you already have, and it backs up `settings.json` to `settings.json.brim-backup` first.
+**Claude Code Live Feed** (Settings > General) goes further: it adds a status line to Claude Code that saves your 5-hour and weekly limits to `~/.brim/claude-feed.json`, with no request to Anthropic. It updates while you use Claude Code in the terminal, and the API is then read about every 30 minutes for the other rows. Use it with one Claude login in Brim, the same one Claude Code uses. It won't replace a status line you already have, and it backs up `settings.json` to `settings.json.brim-backup` first.
 
 ## Raycast
 

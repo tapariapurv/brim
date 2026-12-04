@@ -121,9 +121,13 @@ private struct ChoiceList<Item: Hashable, Label: View>: View {
         .frame(height: CGFloat(items.count) * 28 + 20)
         .padding(.horizontal, 20)
         .focused($isFocused)
-        .contextMenu(forSelectionType: Item.self, menu: { _ in }, primaryAction: { items in
-            if let item = items.first { choose(item) }
-        })
+        // A selection-typed context menu takes every click for selection, so a single click never
+        // reached the row's tap gesture and only highlighted the provider.
+        .onKeyPress(.return) {
+            guard let selection else { return .ignored }
+            choose(selection)
+            return .handled
+        }
         .onAppear { isFocused = true }
     }
 }

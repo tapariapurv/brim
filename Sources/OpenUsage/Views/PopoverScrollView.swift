@@ -15,8 +15,8 @@ struct PopoverScrollView<Content: View>: View {
 }
 
 extension View {
-    /// Sets `top` and `bottom` over a scrolling page of the panel. Content scrolls under the top bar, which
-    /// hides it behind its own slice of the panel's background, sized to the page so the two line up. Content under the bottom bar blurs behind it: from macOS 26 with the
+    /// Sets `top` and `bottom` over a scrolling page of the panel. Content scrolling under the top bar is
+    /// masked out, so the bar shows the panel's own background. Content under the bottom bar blurs behind it: from macOS 26 with the
     /// system's soft scroll edge effect, before it with frosted glass. Nothing is drawn behind the bottom
     /// bar while nothing is under it.
     func panelBars(@ViewBuilder top: () -> some View, @ViewBuilder bottom: () -> some View) -> some View {
@@ -31,7 +31,7 @@ private struct PanelBars<Top: View, Bottom: View>: ViewModifier {
     let top: Top
     let bottom: Bottom
     @State private var underBottom: CGFloat = 0
-    @State private var pageHeight: CGFloat = 0
+    @State private var barBottom: CGFloat = 0
 
     func body(content: Content) -> some View {
         let barred = content
@@ -42,16 +42,20 @@ private struct PanelBars<Top: View, Bottom: View>: ViewModifier {
             } action: { _, under in
                 underBottom = under
             }
+            // Clips the page at the bar's bottom edge but not under the bottom bar. A mask, not a painted
+            // slice: a page-tall slice behind the bar swallowed every click on the page.
+            .mask(alignment: .top) {
+                GeometryReader { page in
+                    Rectangle()
+                        .padding(.top, max(barBottom - page.frame(in: .global).minY, 0))
+                        .padding(.bottom, -10_000)
+                }
+            }
             .safeAreaInset(edge: .top, spacing: 0) {
                 top
-                    .background(alignment: .top) {
-                        BrimBackdrop()
-                            .background(Theme.panelBody)
-                            .frame(height: pageHeight)
-                    }
-                    .clipped()
+                    .contentShape(.rect)
+                    .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).maxY }) { barBottom = $0 }
             }
-            .onGeometryChange(for: CGFloat.self, of: \.size.height) { pageHeight = $0 }
         if #available(macOS 26, *) {
             barred
                 .safeAreaBar(edge: .bottom, spacing: 0) { bottom }

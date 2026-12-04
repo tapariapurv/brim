@@ -124,7 +124,8 @@ final class AccountProviderRuntime: ProviderRuntime {
     func refresh() async -> Result<ProviderSnapshot, RefreshFailure> {
         if LocalUsageReader.isLocal(account) {
             guard let usage = await localProviderUsage() else {
-                return .failure(RefreshFailure(message: "No local \(account.kind.displayName) logs to read yet.", kind: .refused))
+                // A Local card exists only once the logs do, so nothing read means nothing recent.
+                return .failure(RefreshFailure(message: "No \(account.kind.displayName) use in the last 30 days.", kind: .refused))
             }
             return .success(snapshot(of: usage))
         }
@@ -136,7 +137,8 @@ final class AccountProviderRuntime: ProviderRuntime {
                 usage.lines = lines
                 if account.kind == .claude { usage.plan = claude.session?.planRead.value ?? claude.restoredPlan }
                 AppLog.warn(LogTag.plugin(account.kind.rawValue), "using local logs: \(error.localizedDescription)")
-                usage.notice = "Showing local logs. \(error.localizedDescription)"
+                // An expired sign-in isn't a problem while Claude Code's own data fills the card: signing in stays optional.
+                if case ProviderError.signInExpired = error {} else { usage.notice = "Showing local logs. \(error.localizedDescription)" }
                 return .success(snapshot(of: usage))
             }
             return .failure(RefreshFailure(error: error))
@@ -468,7 +470,7 @@ final class AccountProviderRuntime: ProviderRuntime {
         let lines = await localUsage.limitLines(account.kind, now: now())
         let history = await withLocalEstimates(nil)
         guard !lines.isEmpty || history?.days.isEmpty == false else { return nil }
-        let notice = lines.isEmpty && account.kind == .claude ? "Turn on Claude Code Live Feed in Settings to see limits." : nil
+        let notice = lines.isEmpty && account.kind == .claude ? "Turn on Claude Code Live Feed in Settings, then use Claude Code in the terminal, to see limits." : nil
         return ProviderUsage(plan: "Local", lines: lines, notice: notice, history: history)
     }
 
