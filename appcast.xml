@@ -3,6 +3,15 @@
     <channel>
         <title>Brim</title>
         <item>
+            <title>0.2.1</title>
+            <pubDate>Fri, 04 Dec 2026 10:53:56 +0530</pubDate>
+            <sparkle:version>857</sparkle:version>
+            <sparkle:shortVersionString>0.2.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://github.com/tapariapurv/brim/releases/download/v0.2.1/Brim-0.2.1.dmg" length="8926226" type="application/octet-stream" sparkle:edSignature="0hVmAZEyPMd28rQ1yQ/pN7wAGqekWfDRYgsfeLEPHMWnRP0rWlVsvqd0P3Qc2Mz2tHLPdVl95DEj+0Yyy1fzDg=="/>
+        </item>
+        <item>
             <title>0.2.0</title>
             <pubDate>Fri, 06 Nov 2026 10:05:21 +0530</pubDate>
             <sparkle:version>841</sparkle:version>
