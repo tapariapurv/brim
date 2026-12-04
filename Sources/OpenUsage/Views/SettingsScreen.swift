@@ -130,6 +130,7 @@ struct SettingsScreen: View {
             set: { isOn in
                 var kinds = LocalUsageReader.localOnlyKinds(in: .standard)
                 if isOn { kinds.insert(kind) } else { kinds.remove(kind) }
+                if isOn { LocalUsageReader.setRemoved(false, kind, in: .standard) }
                 localOnly = kinds.map(\.rawValue).sorted().joined(separator: ",")
             }
         )

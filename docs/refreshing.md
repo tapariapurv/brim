@@ -82,4 +82,5 @@ Claude Code's `~/.claude/projects`, Codex's `~/.codex/sessions` and OpenCode's `
 - When a signed-in read fails, Brim shows the logs' limits and says so on the account.
 - Costs marked `est.` are tokens at LiteLLM's public API rates, refreshed daily to `~/.brim/model-prices.json`. A model it doesn't list counts toward tokens only.
 - **Local Only** for a provider in Settings → General → Local Tracking reads just its logs. A signed-in account stays saved and comes back when you turn this off.
+- **Remove Account…** on a Local card removes it. Turning on **Local Only** for that provider brings it back.
 - Turn all of this off with **Use Local Logs** in the same section.

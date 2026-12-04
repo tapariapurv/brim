@@ -7,6 +7,7 @@ import SQLite3
 actor LocalUsageReader {
     static let enabledKey = "useLocalUsage"
     static let localOnlyKey = "localOnlyProviders"
+    static let removedKey = "removedLocalProviders"
     static let kinds: [ProviderKind] = [.claude, .codex, .opencodeGo]
     static let pricesURL = URL(string: "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json")!
     private static let pricesMaxAge: TimeInterval = 24 * 60 * 60
@@ -54,7 +55,7 @@ actor LocalUsageReader {
         var limits: (at: Date, values: [CodexLimit])?
     }
 
-    private let home: URL
+    let home: URL
     private let http: any HTTPClient
     private var scanned: [String: ScannedFile] = [:]
     private var prices: [String: Price] = [:]
@@ -89,6 +90,17 @@ actor LocalUsageReader {
     /// Providers the user wants read from this Mac alone. Their signed-in accounts stay saved but unused.
     nonisolated static func localOnlyKinds(in defaults: UserDefaults) -> Set<ProviderKind> {
         Set((defaults.string(forKey: localOnlyKey) ?? "").split(separator: ",").compactMap { ProviderKind(rawValue: String($0)) })
+    }
+
+    /// Providers whose log card the user removed. Turning on Local Only brings the card back.
+    nonisolated static func removedKinds(in defaults: UserDefaults) -> Set<ProviderKind> {
+        Set((defaults.string(forKey: removedKey) ?? "").split(separator: ",").compactMap { ProviderKind(rawValue: String($0)) })
+    }
+
+    nonisolated static func setRemoved(_ removed: Bool, _ kind: ProviderKind, in defaults: UserDefaults) {
+        var kinds = removedKinds(in: defaults)
+        if removed { kinds.insert(kind) } else { kinds.remove(kind) }
+        defaults.set(kinds.map(\.rawValue).sorted().joined(separator: ","), forKey: removedKey)
     }
 
     /// A signed-in account reads better than the logs, so logs only get their own card without one.

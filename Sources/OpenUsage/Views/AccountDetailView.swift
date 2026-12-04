@@ -165,16 +165,15 @@ struct AccountDetailView: View {
         ) {
             Button("Remove Account", role: .destructive) { removeAccount() }
         } message: {
-            Text("Its sign-in is deleted from this Mac. You can add the account again at any time.")
+            Text(container.accounts.account(cardID: providerID) == nil
+                ? "Brim stops reading its logs and deletes any saved sign-in. Turn on Local Only in Settings to see its logs again."
+                : "Its sign-in is deleted from this Mac. You can add the account again at any time.")
         }
     }
 
     private func removeAccount() {
-        guard let account = container.accounts.account(cardID: providerID) else { return }
-        container.accounts.remove(account.id)
-        if container.accounts.account(cardID: providerID) != nil {
-            removalError = container.accounts.lastError ?? "The account could not be removed."
-        } else {
+        removalError = container.removeCard(providerID)
+        if removalError == nil {
             withAnimation(Motion.navigation) { popover.customizeProviderID = nil }
         }
     }

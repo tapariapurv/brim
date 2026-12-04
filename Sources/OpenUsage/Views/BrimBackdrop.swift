@@ -19,12 +19,12 @@ enum BackdropStyle: String, CaseIterable {
 /// when Reduce Motion is on. Liquid Fill rises with the most-used limit, cool to warm.
 struct BrimBackdrop: View {
     @AppStorage(BackdropStyle.key) private var style = BackdropStyle.liquid
-    @Environment(WidgetDataStore.self) private var dataStore
-    @Environment(PopoverState.self) private var popover
+    @Environment(WidgetDataStore.self) private var dataStore: WidgetDataStore?
+    @Environment(PopoverState.self) private var popover: PopoverState?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var level: Double {
-        dataStore.snapshots.values.flatMap(\.lines).reduce(0) { highest, line in
+        (dataStore?.snapshots.values.flatMap(\.lines) ?? []).reduce(0) { highest, line in
             guard case .progress(_, let used, let limit, _, _, _) = line, limit > 0 else { return highest }
             return max(highest, min(used / limit, 1))
         }
@@ -33,14 +33,14 @@ struct BrimBackdrop: View {
     var body: some View {
         switch style {
         case .liquid: timeline { LiquidFill(level: level, time: $0) }
-        case .aurora: timeline { Aurora(time: $0).opacity(0.55) }
-        case .sunset: Sunset().opacity(0.5)
+        case .aurora: timeline { Aurora(time: $0).opacity(0.85) }
+        case .sunset: Sunset().opacity(0.85)
         case .none: Color.clear
         }
     }
 
     private func timeline(@ViewBuilder content: @escaping (Double) -> some View) -> some View {
-        TimelineView(.animation(minimumInterval: 1 / 20, paused: reduceMotion || !popover.popoverShown)) { context in
+        TimelineView(.animation(minimumInterval: 1 / 20, paused: reduceMotion || popover?.popoverShown != true)) { context in
             content(context.date.timeIntervalSinceReferenceDate)
         }
     }
@@ -84,12 +84,18 @@ private struct Wave: Shape {
     }
 }
 
+/// Backdrop colors stay near the panel's own lightness in each appearance, so text keeps its contrast.
+private func rgb(_ hex: UInt32) -> Color {
+    Color(red: Double(hex >> 16 & 255) / 255, green: Double(hex >> 8 & 255) / 255, blue: Double(hex & 255) / 255)
+}
+
 private struct Aurora: View {
     let time: Double
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        let drift = Float(sin(time * 0.25)) * 0.22
-        let sway = Float(cos(time * 0.18)) * 0.18
+        let drift = Float(sin(time * 0.25)) * 0.14
+        let sway = Float(cos(time * 0.18)) * 0.12
         MeshGradient(
             width: 3, height: 3,
             points: [
@@ -97,21 +103,23 @@ private struct Aurora: View {
                 [0, 0.5 + drift], [0.5 + drift, 0.5 - sway], [1, 0.5 - drift],
                 [0, 1], [0.5 - sway, 1], [1, 1],
             ],
-            colors: [
-                .indigo, .purple, .teal,
-                .teal, .mint, .indigo,
-                .purple, .pink, .blue,
-            ]
+            colors: (colorScheme == .dark
+                ? [0x0B1530, 0x10304A, 0x0D1B3A, 0x0E4F52, 0x17705F, 0x262B6E, 0x1A1640, 0x35206A, 0x0F1B3D]
+                : [0xE6F7F3, 0xD5F2EA, 0xE7E8FB, 0xBFEBDD, 0xC9F3E0, 0xD9DAF8, 0xE9E4FA, 0xDCD3F7, 0xDDEBFA]).map(rgb)
         )
     }
 }
 
 private struct Sunset: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
         MeshGradient(
             width: 3, height: 3,
-            points: [[0, 0], [0.5, 0], [1, 0], [0, 0.45], [0.6, 0.55], [1, 0.4], [0, 1], [0.45, 1], [1, 1]],
-            colors: [.indigo, .purple, .pink, .pink, .orange, .red, .orange, .yellow, .orange]
+            points: [[0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.55, 0.55], [1, 0.45], [0, 1], [0.45, 1], [1, 1]],
+            colors: (colorScheme == .dark
+                ? [0x141437, 0x241B4F, 0x3A1D4F, 0x47204F, 0x75304C, 0x5F2843, 0x7A3A2B, 0x8F4A2C, 0x6C302E]
+                : [0xEFE9FB, 0xF7E6F0, 0xFBE3E6, 0xFBDDE0, 0xFDD9C9, 0xFBDDD6, 0xFDE3C4, 0xFEEBC2, 0xFDDDBB]).map(rgb)
         )
     }
 }

@@ -15,8 +15,8 @@ struct PopoverScrollView<Content: View>: View {
 }
 
 extension View {
-    /// Sets `top` and `bottom` over a scrolling page of the panel. Content scrolls cleanly under the
-    /// top bar, which hides it. Content under the bottom bar blurs behind it: from macOS 26 with the
+    /// Sets `top` and `bottom` over a scrolling page of the panel. Content scrolls under the top bar, which
+    /// hides it behind its own slice of the panel's background, sized to the page so the two line up. Content under the bottom bar blurs behind it: from macOS 26 with the
     /// system's soft scroll edge effect, before it with frosted glass. Nothing is drawn behind the bottom
     /// bar while nothing is under it.
     func panelBars(@ViewBuilder top: () -> some View, @ViewBuilder bottom: () -> some View) -> some View {
@@ -31,6 +31,7 @@ private struct PanelBars<Top: View, Bottom: View>: ViewModifier {
     let top: Top
     let bottom: Bottom
     @State private var underBottom: CGFloat = 0
+    @State private var pageHeight: CGFloat = 0
 
     func body(content: Content) -> some View {
         let barred = content
@@ -42,8 +43,15 @@ private struct PanelBars<Top: View, Bottom: View>: ViewModifier {
                 underBottom = under
             }
             .safeAreaInset(edge: .top, spacing: 0) {
-                top.background(Theme.panelBody)
+                top
+                    .background(alignment: .top) {
+                        BrimBackdrop()
+                            .background(Theme.panelBody)
+                            .frame(height: pageHeight)
+                    }
+                    .clipped()
             }
+            .onGeometryChange(for: CGFloat.self, of: \.size.height) { pageHeight = $0 }
         if #available(macOS 26, *) {
             barred
                 .safeAreaBar(edge: .bottom, spacing: 0) { bottom }

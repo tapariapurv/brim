@@ -3,7 +3,6 @@ import SwiftUI
 struct DashboardContentView: View {
     @Environment(LayoutStore.self) private var layout
     @Environment(PopoverState.self) private var popover
-    @Environment(\.reduceAnimations) private var reduceAnimations
     @Environment(UpdaterController.self) private var updater: UpdaterController?
     let reorderSpaceName: String
 
@@ -45,21 +44,17 @@ struct DashboardContentView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 22)
         } else {
-            // Offset only: see DashboardView.modeBody for why these never fade.
-            ZStack(alignment: .top) {
-                switch popover.dashboardTab {
-                case .priority:
-                    PriorityDashboardView()
-                        .transition(.move(edge: .leading))
-                case .allUsage:
-                    WidgetGroupedListView(
-                        reorderSpaceName: reorderSpaceName,
-                        reorderLift: $reorderLift
-                    )
-                    .transition(.move(edge: .trailing))
-                }
+            // Swaps at once: the switch happens often, and an outgoing tab kept alive for a slide would
+            // be measured with the incoming one and size the panel wrongly. The picker and panel animate.
+            switch popover.dashboardTab {
+            case .priority:
+                PriorityDashboardView()
+            case .allUsage:
+                WidgetGroupedListView(
+                    reorderSpaceName: reorderSpaceName,
+                    reorderLift: $reorderLift
+                )
             }
-            .animation(reduceAnimations ? nil : Motion.navigation, value: popover.dashboardTab)
         }
     }
 }

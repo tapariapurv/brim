@@ -176,7 +176,41 @@ final class AppContainer {
         guard useLogs else { return store.accounts }
         let localOnly = LocalUsageReader.localOnlyKinds(in: defaults)
         let signedIn = store.accounts.filter { !localOnly.contains($0.kind) }
-        return signedIn + LocalUsageReader.accounts(besides: signedIn)
+        let removed = LocalUsageReader.removedKinds(in: defaults)
+        return signedIn + LocalUsageReader.accounts(besides: signedIn, home: localUsage?.home ?? .homeDirectory).filter { !removed.contains($0.kind) }
+    }
+
+    /// Removes a card from the Accounts screen and returns why it couldn't. A log card has no account of
+    /// its own, so removing one stops reading that provider's logs and deletes any sign-in Local Only kept.
+    /// Removing a provider's last account stops its logs too, or its card would come straight back.
+    func removeCard(_ providerID: String) -> String? {
+        guard let kind = providers.first(where: { $0.provider.id == providerID })?.account.kind else {
+            AppLog.error(LogTag.auth("accounts"), "could not remove \(providerID): no such card")
+            return "This account could not be found."
+        }
+        if let account = accounts.account(cardID: providerID) {
+            if !accounts.accounts.contains(where: { $0.kind == kind && $0.id != account.id }) {
+                LocalUsageReader.setRemoved(true, kind, in: defaults)
+            }
+            accounts.remove(account.id)
+            guard accounts.account(cardID: providerID) == nil else {
+                LocalUsageReader.setRemoved(false, kind, in: defaults)
+                return accounts.lastError ?? "The account could not be removed."
+            }
+            return nil
+        }
+        for saved in accounts.accounts where saved.kind == kind {
+            accounts.remove(saved.id)
+            if accounts.accounts.contains(where: { $0.id == saved.id }) {
+                return accounts.lastError ?? "The account could not be removed."
+            }
+        }
+        LocalUsageReader.setRemoved(true, kind, in: defaults)
+        var localOnly = LocalUsageReader.localOnlyKinds(in: defaults)
+        localOnly.remove(kind)
+        defaults.set(localOnly.map(\.rawValue).sorted().joined(separator: ","), forKey: LocalUsageReader.localOnlyKey)
+        syncAccounts()
+        return nil
     }
 
     func localUsageSettingChanged() {

@@ -53,6 +53,9 @@ it. If the provider refuses it, the old key stays. Copilot organization accounts
 **Remove Account…** at the bottom of the account's page deletes its sign-in from this Mac. For an
 account from a CLIProxyAPI hub, remove the login on the hub or remove the whole hub.
 
+Removing a provider's last account, or its Local card, also stops Brim showing a card from that
+provider's logs, and deletes any sign-in Local Only kept. Turn on **Local Only** to see its logs again.
+
 ## Where things are stored
 
 Account names and the dashboard layout live in the app's preferences. Tokens and keys live in the
