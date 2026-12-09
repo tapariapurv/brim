@@ -11,11 +11,7 @@ import {
 import { useWeeklyUsage } from "../hooks/useWeeklyUsage";
 import { reserveValueWidths } from "../utils/reserve-value-width";
 import { ErrorMetadata } from "./ErrorMetadata";
-import { StandardActions, type ExternalLink } from "./common/StandardActions";
-
-const externalLinks: ExternalLink[] = [
-  { title: "View ccusage Repository", url: "https://github.com/ryoppippi/ccusage", icon: Icon.Code },
-];
+import { StandardActions } from "./common/StandardActions";
 
 export function WeeklyUsage() {
   const { data: weeklyUsage, previousWeekData, isLoading, error } = useWeeklyUsage();
@@ -83,7 +79,7 @@ export function WeeklyUsage() {
       title="This Week"
       icon={Icon.Calendar}
       detail={<List.Item.Detail isLoading={isLoading} metadata={reserveValueWidths(renderDetailMetadata())} />}
-      actions={<StandardActions externalLinks={externalLinks} />}
+      actions={<StandardActions />}
     />
   );
 }

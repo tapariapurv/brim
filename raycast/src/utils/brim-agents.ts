@@ -1,4 +1,5 @@
 import { HELPER_PATHS, runHelper } from "./claude-api-client";
+import { readFeed } from "./claude-feed";
 
 export type AgentLimit = {
   key: string;
@@ -80,5 +81,5 @@ export const fetchBrimAgents = async (): Promise<BrimAgent[]> => {
     if (code === 2 || code === 4) throw new Error("Brim has no readings yet. Open Brim and add an account.");
     throw new Error(`Brim's helper failed (${code}).`);
   }
-  throw new Error("Brim isn't installed. Put Brim.app in Applications.");
+  return [await readFeed()];
 };

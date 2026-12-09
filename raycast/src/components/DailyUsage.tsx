@@ -11,13 +11,9 @@ import { getCurrentLocalDate } from "../utils/date-formatter";
 import { useDailyUsage } from "../hooks/useDailyUsage";
 import { reserveValueWidths } from "../utils/reserve-value-width";
 import { ErrorMetadata } from "./ErrorMetadata";
-import { StandardActions, type ExternalLink } from "./common/StandardActions";
+import { StandardActions } from "./common/StandardActions";
 
 import { ReactNode, useMemo } from "react";
-
-const externalLinks: ExternalLink[] = [
-  { title: "View ccusage Repository", url: "https://github.com/ryoppippi/ccusage", icon: Icon.Code },
-];
 
 export function DailyUsage() {
   const { data: dailyUsage, previousDayData, isLoading, error } = useDailyUsage();
@@ -93,7 +89,7 @@ export function DailyUsage() {
       title="Today"
       icon={Icon.Sun}
       detail={<List.Item.Detail isLoading={isLoading} metadata={reserveValueWidths(renderDetailMetadata())} />}
-      actions={<StandardActions externalLinks={externalLinks} />}
+      actions={<StandardActions />}
     />
   );
 }
