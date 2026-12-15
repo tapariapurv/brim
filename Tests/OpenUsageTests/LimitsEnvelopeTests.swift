@@ -289,8 +289,8 @@ final class LimitsEnvelopeTests: XCTestCase {
             return (kind.rawValue, Set(descriptors.flatMap(\.limitResources).map(\.key)))
         })
         let expected: [String: Set<String>] = [
-            "claude": ["session", "weekly", "sonnet", "fable", "extraUsage", "rateLimitResets"],
-            "codex": ["session", "weekly", "monthly", "spark", "sparkWeekly", "credits", "rateLimitResets"],
+            "claude": ["session", "weekly", "sonnet", "fable", "duetCredit", "extraUsage", "rateLimitResets"],
+            "codex": ["session", "weekly", "monthly", "spark", "sparkWeekly", "voice", "voiceWeekly", "credits", "rateLimitResets"],
             "cursor": ["totalUsage", "grokBot", "autoUsage", "apiUsage", "onDemand", "requests", "credits"],
             "antigravity": ["geminiSession", "geminiWeekly", "argonWeekly", "nonGeminiSession", "nonGeminiWeekly"],
             "copilot": ["premiumCredits", "extraUsage", "chat", "completions"],

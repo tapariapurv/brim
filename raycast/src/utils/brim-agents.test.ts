@@ -32,6 +32,16 @@ describe("brim agents", () => {
     expect(agent.limits[0].value).toBe("12.35 usd");
   });
 
+  it("shows a capped amount against its cap, with its reset", () => {
+    const resetsAt = "2026-12-12T14:00:00.000Z";
+    const [agent] = parseBrimAgents(
+      JSON.stringify({
+        providers: { "claude@1": { resources: { duetCredit: { unit: "usd", used: 124.75, limit: 500, resetsAt } } } },
+      }),
+    );
+    expect(agent.limits[0]).toMatchObject({ label: "Duet Credit", value: "124.75 of 500 usd", resetsAt });
+  });
+
   it("applies the saved order and leaves new agents at the end", () => {
     const agents = parseBrimAgents(output);
     expect(applyAgentOrder(agents, ["codex@2"]).map((a) => a.id)).toEqual(["codex@2", "claude@1"]);

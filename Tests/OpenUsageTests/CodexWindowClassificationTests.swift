@@ -54,6 +54,22 @@ final class CodexWindowClassificationTests: XCTestCase {
         XCTAssertNil(meters.first?.resetsAt)
     }
 
+    func testASeparateVoiceLimitHasItsOwnRowBesideSpark() throws {
+        let body = #"""
+        {"additional_rate_limits":[
+            {"limit_name":"codex_other","metered_feature":"codex_other","rate_limit":{"primary_window":{"used_percent":88}}},
+            {"limit_name":"GPT-Live-1.1","metered_feature":"chatgpt_voice","rate_limit":{"primary_window":{"used_percent":25,"limit_window_seconds":86400}}},
+            {"limit_name":"Spark","metered_feature":"spark","rate_limit":{"primary_window":{"used_percent":5,"limit_window_seconds":18000}}}
+        ]}
+        """#
+        let response = HTTPResponse(statusCode: 200, headers: [:], body: Data(body.utf8))
+        let meters = Self.meters(try CodexUsageMapper.mapUsageResponse(response, now: now).lines)
+
+        XCTAssertEqual(meters.map(\.label), ["Spark", "Voice"])
+        XCTAssertEqual(meters.map(\.used), [5, 25])
+        XCTAssertEqual(meters.last?.periodMs, 86_400_000)
+    }
+
     private func windows(_ rateLimit: String) throws -> [(label: String, used: Double, resetsAt: Date?, periodMs: Int?)] {
         let response = HTTPResponse(statusCode: 200, headers: [:], body: Data(#"{"rate_limit":\#(rateLimit)}"#.utf8))
         return Self.meters(try CodexUsageMapper.mapUsageResponse(response, now: now).lines)

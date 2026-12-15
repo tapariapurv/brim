@@ -1,6 +1,8 @@
 import Foundation
 
 enum ClaudeUsageMapper {
+    static let duetCreditLabel = "Duet credit spent"
+
     static func mapUsageResponse(_ response: HTTPResponse) throws -> [MetricLine] {
         let body = try ProviderError.requireSuccessJSON(response, kind: .claude)
 
@@ -9,6 +11,7 @@ enum ClaudeUsageMapper {
         appendUsageWindow(body["seven_day"], label: "Weekly", periodDurationMs: MetricPeriod.weekMs, to: &lines)
         appendUsageWindow(body["seven_day_sonnet"], label: "Sonnet", periodDurationMs: MetricPeriod.weekMs, to: &lines)
         appendScopedWeeklyLimit(body["limits"], modelName: "Fable", label: "Fable", to: &lines)
+        appendDuetCredit(body["maple_sundial"], to: &lines)
         appendExtraUsage(body["extra_usage"], to: &lines)
         return lines
     }
@@ -91,6 +94,28 @@ enum ClaudeUsageMapper {
             else { continue }
             lines.append(.percent(label, used, resetsAt: resetDate(object["resets_at"]), periodMs: MetricPeriod.weekMs))
             return
+        }
+    }
+
+    /// The weekly Claude Duet promotional credit, in whole dollars. Anthropic sends `null` to accounts without
+    /// one. It lasts until the weekly reset or the end of the offer, whichever comes first.
+    private static func appendDuetCredit(_ value: Any?, to lines: inout [MetricLine]) {
+        guard let object = value as? [String: Any], object["started"] as? Bool == true,
+              let limit = ProviderParse.number(object["limit_dollars"]), limit > 0,
+              let remaining = ProviderParse.number(object["remaining_dollars"]), (0...limit).contains(remaining),
+              let resetsAt = resetDate(object["resets_at"]), let endsAt = resetDate(object["ends_at"])
+        else { return }
+        lines.append(.progress(
+            label: duetCreditLabel, used: limit - remaining, limit: limit, format: .currency(code: "USD"),
+            resetsAt: min(resetsAt, endsAt), periodDurationMs: resetsAt <= endsAt ? MetricPeriod.weekMs : nil
+        ))
+    }
+
+    /// Drops a retained Duet credit once its week or the offer is over: there may be no next one.
+    static func droppingExpiredDuetCredit(_ lines: [MetricLine], now: Date) -> [MetricLine] {
+        lines.filter { line in
+            guard case .progress(duetCreditLabel, _, _, _, let resetsAt?, _) = line else { return true }
+            return resetsAt > now
         }
     }
 

@@ -8,16 +8,18 @@ final class LayoutMigrationTests: XCTestCase {
 
         let claude = app.add(.claude)
         XCTAssertEqual(app.hidden(claude), ["extra", "last30", "sonnet", "yesterday"])
-        XCTAssertEqual(app.order(claude), ["session", "weekly", "sonnet", "extra", "fable", "rateLimitResets", "today", "yesterday", "last30"])
+        XCTAssertEqual(app.order(claude), ["session", "weekly", "sonnet", "extra", "fable", "rateLimitResets", "today", "duetCredit",
+                                           "yesterday", "last30"])
 
         let codex = app.add(.codex)
         XCTAssertEqual(app.hidden(codex), ["last30", "spark", "sparkWeekly", "today", "yesterday"],
                        "a star 0.7.x showed only in the menu bar shows its metric")
         XCTAssertEqual(app.order(codex), ["weekly", "session", "credits", "rateLimitResets", "spark", "sparkWeekly", "monthly",
-                                          "creditLimit", "today", "yesterday", "last30"])
+                                          "voice", "voiceWeekly", "creditLimit", "today", "yesterday", "last30"])
 
         let secondClaude = app.add(.claude)
-        XCTAssertEqual(app.order(secondClaude), ["session", "weekly", "sonnet", "fable", "extra", "rateLimitResets", "today", "yesterday", "last30"],
+        XCTAssertEqual(app.order(secondClaude), ["session", "weekly", "sonnet", "fable", "duetCredit", "extra", "rateLimitResets", "today",
+                                                 "yesterday", "last30"],
                        "a provider's later accounts start in declaration order")
         XCTAssertEqual(app.hidden(secondClaude), [], "a provider's later accounts start with every metric shown")
     }

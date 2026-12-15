@@ -12,8 +12,8 @@ How each provider signs in and what its card shows.
 
 | Provider | Sign-in | Card shows |
 |---|---|---|
-| Claude | Browser (claude.ai OAuth) | Session, Weekly, Sonnet, Fable, Extra Usage, Rate Limit Resets |
-| ChatGPT | Browser (OpenAI OAuth), with a device-code fallback | Session, Weekly, Spark, Spark Weekly, Extra Usage, Credit Limit, Rate Limit Resets, Today, Yesterday, Last 30 Days |
+| Claude | Browser (claude.ai OAuth) | Session, Weekly, Sonnet, Fable, Duet Credit, Extra Usage, Rate Limit Resets |
+| ChatGPT | Browser (OpenAI OAuth), with a device-code fallback | Session, Weekly, Spark, Spark Weekly, Voice, Voice Weekly, Extra Usage, Credit Limit, Rate Limit Resets, Today, Yesterday, Last 30 Days |
 | Cursor | Browser (cursor.com) | Total Usage, Cursor Models, Other Models, Extra Usage, Grok Bot, Requests, Credits, Today, Yesterday, Last 30 Days |
 | Antigravity | Browser (Google OAuth) | Gemini 5h, Gemini, Argon, Claude 5h, Claude |
 | Copilot | Device code (GitHub or GHE.com) | Credits, Extra Usage, Chat, Completions |
@@ -56,6 +56,8 @@ resets popover says so, and you can spend the reset in Claude Code instead.
   app, paste it into the sheet.
 - The card reads the plan (Pro, Max, or Ultra) once an hour. Ultra has no 5-hour limit, so it has no
   Session row.
+- Duet Credit shows the week's promotional Claude Duet credit, when Anthropic reports one for the
+  account. It hides at the weekly reset or when the offer ends, until Anthropic reports a new week.
 - Extra Usage shows spend against the monthly limit, or the amount spent when there is no limit, in
   the account's billing currency. It hides while extra usage is off. On an Enterprise plan, where
   this is the whole monthly bill, the row reads Spend.
@@ -69,6 +71,9 @@ resets popover says so, and you can spend the reset in Claude Code instead.
 - The command line calls this provider `codex`.
 - Extra Usage shows your credits in dollars, at 4¢ a credit, even at `$0`. It hides while ChatGPT
   reports credits off.
+- Skydive has no limit of its own: it spends the same Session and Weekly limits as ChatGPT and Codex.
+  So does voice on plans with shared usage. Voice shows as its own row only when ChatGPT's usage data
+  lists a separate limit for it.
 - Rate-limit resets work like Claude's.
 - Credit Limit shows the credits a workspace lets you spend and when that resets. It shows only when
   the workspace sets one.

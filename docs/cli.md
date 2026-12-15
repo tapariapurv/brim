@@ -94,8 +94,8 @@ account's right-click menu.
 
 | Provider | Resource keys |
 | --- | --- |
-| Claude | `session`, `weekly`, `sonnet`, `fable`, `extraUsage`, `rateLimitResets` |
-| ChatGPT (`codex`) | `session`, `weekly`, `monthly`, `spark`, `sparkWeekly`, `credits`, `rateLimitResets` |
+| Claude | `session`, `weekly`, `sonnet`, `fable`, `duetCredit`, `extraUsage`, `rateLimitResets` |
+| ChatGPT (`codex`) | `session`, `weekly`, `monthly`, `spark`, `sparkWeekly`, `voice`, `voiceWeekly`, `credits`, `rateLimitResets` |
 | Cursor | `totalUsage`, `grokBot`, `autoUsage`, `apiUsage`, `onDemand`, `requests`, `credits` |
 | Antigravity | `geminiSession`, `geminiWeekly`, `argonWeekly`, `nonGeminiSession`, `nonGeminiWeekly` |
 | Copilot | `premiumCredits`, `extraUsage`, `chat`, `completions`; an organization account: `orgCredits`, `orgSpend` |

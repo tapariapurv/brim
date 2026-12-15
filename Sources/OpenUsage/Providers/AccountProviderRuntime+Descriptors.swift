@@ -18,6 +18,9 @@ extension AccountProviderRuntime {
                     .exportingLimit("sonnet", unit: "percent"),
                 .percent(key: "fable", provider: provider, title: "Fable")
                     .exportingLimit("fable", unit: "percent"),
+                .boundedDollars(key: "duetCredit", provider: provider, title: "Duet Credit",
+                                metricLabel: ClaudeUsageMapper.duetCreditLabel, limit: 500)
+                    .exportingLimit("duetCredit", unit: "usd"),
                 .boundedDollars(key: "extra", provider: provider, title: "Extra Usage", metricLabel: "Extra usage spent",
                                 limit: 100, valueWord: "spent")
                     .exportingLimit("extraUsage", unit: "usd", source: .progressOrValue(kind: .dollars)),
@@ -38,6 +41,10 @@ extension AccountProviderRuntime {
                     .exportingLimit("spark", unit: "percent"),
                 .percent(key: "sparkWeekly", provider: provider, title: "Spark Weekly")
                     .exportingLimit("sparkWeekly", unit: "percent"),
+                .percent(key: "voice", provider: provider, title: "Voice")
+                    .exportingLimit("voice", unit: "percent"),
+                .percent(key: "voiceWeekly", provider: provider, title: "Voice Weekly")
+                    .exportingLimit("voiceWeekly", unit: "percent"),
                 .values(key: "credits", provider: provider, title: "Extra Usage", metricLabel: "Credits")
                     .exportingLimit("credits", kind: .balance, unit: "credits", source: .value(kind: .count, label: "credits")),
                 .boundedCount(key: "creditLimit", provider: provider, title: "Credit Limit", limit: 0),

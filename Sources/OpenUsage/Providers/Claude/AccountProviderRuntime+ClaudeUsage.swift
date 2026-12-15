@@ -49,7 +49,7 @@ extension AccountProviderRuntime {
     }
 
     private func claudeUsage(_ session: ClaudeSession, lines: [MetricLine]) -> ProviderUsage {
-        var lines = lines
+        var lines = ClaudeUsageMapper.droppingExpiredDuetCredit(lines, now: now())
         if let resets = claudeResetsLine(session) { lines.append(resets) }
         let plan = session.planRead.value
         return ProviderUsage(plan: plan, lines: lines, lineTitles: ClaudeUsageMapper.lineTitles(plan: plan))

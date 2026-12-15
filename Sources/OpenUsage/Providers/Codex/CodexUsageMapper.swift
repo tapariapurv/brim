@@ -23,7 +23,14 @@ enum CodexUsageMapper {
             now: now
         ))
 
-        lines.append(contentsOf: sparkLines(body: body, now: now))
+        lines.append(contentsOf: additionalLines(
+            body: body, names: ["spark"], labels: (session: "Spark", weekly: "Spark Weekly"), now: now
+        ))
+        // Voice has its own limit on some plans; on the rest, voice and Skydive spend Session and Weekly.
+        // ponytail: OpenAI hasn't published this entry's name, so match its feature or model name.
+        lines.append(contentsOf: additionalLines(
+            body: body, names: ["voice", "gpt-live", "gpt_live"], labels: (session: "Voice", weekly: "Voice Weekly"), now: now
+        ))
 
         if let resets = readResetCredits(body: body, resetCredits: resetCredits) {
             lines.append(.values(
@@ -76,26 +83,18 @@ enum CodexUsageMapper {
         }
     }
 
-    private static func sparkLines(body: [String: Any], now: Date) -> [MetricLine] {
-        guard let rawEntries = body["additional_rate_limits"] as? [Any] else { return [] }
-        let entries = rawEntries.compactMap { $0 as? [String: Any] }
-        guard let spark = entries.first(where: isSparkEntry),
-              let rateLimit = spark["rate_limit"] as? [String: Any]
-        else {
-            return []
+    /// The limit `additional_rate_limits` lists under a name containing one of `names`.
+    private static func additionalLines(
+        body: [String: Any], names: [String], labels: (session: String, weekly: String), now: Date
+    ) -> [MetricLine] {
+        let entries = (body["additional_rate_limits"] as? [Any] ?? []).compactMap { $0 as? [String: Any] }
+        let entry = entries.first { entry in
+            [entry["limit_name"], entry["metered_feature"]]
+                .compactMap { ($0 as? String)?.lowercased() }
+                .contains { name in names.contains(where: name.contains) }
         }
-
-        return windowLines(
-            rateLimit: rateLimit,
-            labels: (session: "Spark", weekly: "Spark Weekly"),
-            now: now
-        )
-    }
-
-    private static func isSparkEntry(_ entry: [String: Any]) -> Bool {
-        [entry["limit_name"], entry["metered_feature"]]
-            .compactMap { ($0 as? String)?.lowercased() }
-            .contains { $0.contains("spark") }
+        guard let rateLimit = entry?["rate_limit"] as? [String: Any] else { return [] }
+        return windowLines(rateLimit: rateLimit, labels: labels, now: now)
     }
 
     private static func resetDate(_ window: [String: Any]?, now: Date) -> Date? {
