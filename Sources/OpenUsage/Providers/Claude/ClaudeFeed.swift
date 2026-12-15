@@ -70,10 +70,16 @@ final class ClaudeFeedInstaller {
     }
 
     private var scriptURL: URL { ClaudeFeed.directory(home: home).appending(path: "claude-statusline.sh") }
+    /// Claude Code runs this in a shell, so a path with spaces is quoted. The Raycast extension matches it.
+    private var command: String {
+        let path = scriptURL.path
+        guard path.range(of: #"^[A-Za-z0-9_@%+=:,./-]+$"#, options: .regularExpression) == nil else { return path }
+        return "'" + path.replacingOccurrences(of: "'", with: #"'\''"#) + "'"
+    }
     private var settingsURL: URL { home.appending(path: ".claude/settings.json") }
 
     func refreshStatus() {
-        isInstalled = (try? readSettings())?["statusLine"].map(isOurs) ?? false
+        isInstalled = (try? readSettings())?["statusLine"].map { self.statusCommand($0) == command } ?? false
     }
 
     func update(to enabled: Bool) {
@@ -87,7 +93,7 @@ final class ClaudeFeedInstaller {
                 try FileManager.default.createDirectory(at: ClaudeFeed.directory(home: home), withIntermediateDirectories: true)
                 try Data(Self.script.utf8).write(to: scriptURL, options: .atomic)
                 try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: scriptURL.path)
-                settings["statusLine"] = ["type": "command", "command": scriptURL.path]
+                settings["statusLine"] = ["type": "command", "command": command]
             } else {
                 settings["statusLine"] = nil
                 try? FileManager.default.removeItem(at: ClaudeFeed.file(home: home))
@@ -101,7 +107,12 @@ final class ClaudeFeedInstaller {
     }
 
     private func isOurs(_ value: Any) -> Bool {
-        (value as? [String: Any])?["command"] as? String == scriptURL.path
+        // Also the unquoted path older versions wrote.
+        [command, scriptURL.path].contains(statusCommand(value))
+    }
+
+    private func statusCommand(_ value: Any) -> String? {
+        (value as? [String: Any])?["command"] as? String
     }
 
     private func readSettings() throws -> [String: Any] {

@@ -66,6 +66,21 @@ final class ClaudeFeedTests: XCTestCase {
         XCTAssertEqual(json["theme"] as? String, "dark")
     }
 
+    func testQuotesAHomeWithSpacesAndRepairsTheUnquotedPath() throws {
+        let home = try tempHome().appending(path: "a user's home")
+        try FileManager.default.createDirectory(at: home.appending(path: ".claude"), withIntermediateDirectories: true)
+        let settings = home.appending(path: ".claude/settings.json")
+        let script = home.appending(path: ".brim/claude-statusline.sh").path
+        try JSONSerialization.data(withJSONObject: ["statusLine": ["type": "command", "command": script]]).write(to: settings)
+        let installer = ClaudeFeedInstaller(home: home)
+        XCTAssertFalse(installer.isInstalled)
+        installer.update(to: true)
+        XCTAssertTrue(installer.isInstalled)
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: settings)) as? [String: Any])
+        let command = (json["statusLine"] as? [String: Any])?["command"] as? String
+        XCTAssertEqual(command, "'" + script.replacingOccurrences(of: "'", with: #"'\''"#) + "'")
+    }
+
     func testRefusesToReplaceSomeoneElsesStatusLine() throws {
         let home = try tempHome()
         let settings = home.appending(path: ".claude/settings.json")

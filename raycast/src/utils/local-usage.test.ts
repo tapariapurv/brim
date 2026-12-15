@@ -1,7 +1,7 @@
 import { appendFileSync, mkdirSync, mkdtempSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
-import { summarize, updateIndex } from "./local-usage";
+import { loadPrices, priceFor, summarize, updateIndex } from "./local-usage";
 
 const line = (id: string, at: string, usage: object, extra: object = {}) =>
   JSON.stringify({
@@ -63,4 +63,11 @@ it("totals each message once, prices cache tiers, and reads only appended lines"
     ["2026-12-09T10:00:00.000Z", false],
     ["2026-12-09T16:00:00.000Z", true],
   ]);
+});
+
+it("prices Claude models when the table can't be downloaded", async () => {
+  const fetchMock = jest.spyOn(globalThis, "fetch").mockRejectedValue(new Error("offline"));
+  const table = await loadPrices(mkdtempSync(join(tmpdir(), "home-")), Date.now());
+  fetchMock.mockRestore();
+  expect(priceFor("claude-haiku-4-5-20251001", table)?.output).toBeCloseTo(5e-6, 12);
 });

@@ -1,7 +1,12 @@
-import { mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "fs";
+import { execFileSync } from "child_process";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { FeedSetupNeeded, installFeed, isFeedInstalled, parseFeed, readFeed } from "./claude-feed";
+
+beforeEach(() => {
+  delete process.env.CLAUDE_CONFIG_DIR;
+});
 
 const home = () => mkdtempSync(join(tmpdir(), "home-"));
 
@@ -51,4 +56,35 @@ it("drops windows that reset since the reading and marks old readings stale", ()
     limits: [{ label: "Weekly", utilization: 30, resetsAt: "2026-12-12T00:00:00.000Z" }],
   });
   expect(parseFeed("{}", now, now)).toBeNull();
+});
+
+it("quotes a home with spaces so a shell can run the script", async () => {
+  const dir = join(home(), "a user's home");
+  mkdirSync(dir);
+  await installFeed(dir);
+  expect(await isFeedInstalled(dir)).toBe(true);
+  const { command } = JSON.parse(readFileSync(join(dir, ".claude", "settings.json"), "utf8")).statusLine;
+  execFileSync("/bin/sh", ["-c", command], { input: '{"rate_limits":{}}', env: { ...process.env, HOME: dir } });
+  expect(existsSync(join(dir, ".brim", "claude-feed.json"))).toBe(true);
+});
+
+it("uses Claude Code's configured directory", async () => {
+  const dir = home();
+  process.env.CLAUDE_CONFIG_DIR = join(dir, "custom");
+  await installFeed(dir);
+  expect(existsSync(join(dir, "custom", "settings.json"))).toBe(true);
+  expect(existsSync(join(dir, ".claude"))).toBe(false);
+});
+
+it("leaves settings alone when they can't be read or backed up", async () => {
+  const dir = home();
+  mkdirSync(join(dir, ".claude"));
+  const settings = join(dir, ".claude", "settings.json");
+  writeFileSync(settings, '{"model":"opus"}');
+  chmodSync(settings, 0o200);
+  await expect(installFeed(dir)).rejects.toThrow("EACCES");
+  chmodSync(settings, 0o600);
+  mkdirSync(`${settings}.brim-backup`);
+  await expect(installFeed(dir)).rejects.toThrow();
+  expect(readFileSync(settings, "utf8")).toBe('{"model":"opus"}');
 });
