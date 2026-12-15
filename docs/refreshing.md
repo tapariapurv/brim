@@ -81,7 +81,7 @@ Claude Code's `~/.claude/projects`, Codex's `~/.codex/sessions` and OpenCode's `
 - A provider with no signed-in account gets a card labelled Local. The first read of a large log folder can take a while; later reads only open changed files.
 - When a signed-in read fails, Brim shows the logs' limits and says so on the account. An expired Claude sign-in isn't flagged while the logs fill the card, so signing in again stays optional.
 - A Local card with no use in the last 30 days says so.
-- Costs marked `est.` are tokens at LiteLLM's public API rates, refreshed daily to `~/.brim/model-prices.json`. A model it doesn't list counts toward tokens only.
+- Costs marked `est.` are tokens at LiteLLM's public API rates, refreshed daily to `~/.brim/model-prices.json`. Claude models it doesn't list, such as retired ones, use built-in prices; any other model it doesn't list counts toward tokens only.
 - **Local Only** for a provider in Settings → General → Local Tracking reads just its logs. A signed-in account stays saved and comes back when you turn this off.
 - **Remove Account…** on a Local card removes it. Turning on **Local Only** for that provider brings it back.
 - Turn all of this off with **Use Local Logs** in the same section.

@@ -107,4 +107,13 @@ final class LocalUsageTests: XCTestCase {
         }
         print("BRIM codex limits", await reader.limitLines(.codex, now: Date()))
     }
+
+    func testPricesClaudeModelsTheTableDoesNotList() throws {
+        let table = ["claude-opus-4-5": LocalUsageReader.Price(input: 1, output: 1)]
+        let retired = try XCTUnwrap(LocalUsageReader.price(for: "claude-opus-4-1-20250805", in: table))
+        XCTAssertEqual(retired.output, 75e-6, accuracy: 1e-12)
+        XCTAssertEqual(LocalUsageReader.price(for: "claude-opus-4-5-20251101", in: table)?.output, 1)
+        XCTAssertNotNil(LocalUsageReader.price(for: "claude-sonnet-5", in: [:]))
+        XCTAssertNil(LocalUsageReader.price(for: "unknown-model", in: table))
+    }
 }

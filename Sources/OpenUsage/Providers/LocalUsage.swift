@@ -194,7 +194,47 @@ actor LocalUsageReader {
         if let price = prices[model] { return price }
         // "claude-haiku-4-5-20251001" is listed without its date.
         let undated = model.replacing(/-\d{8}$/, with: "")
-        return prices[undated]
+        return prices[undated] ?? fallbackPrices[undated]
+    }
+
+    /// Claude's prices, for when the table can't be downloaded or has dropped a retired model.
+    /// The Raycast extension's `FALLBACK_PRICES` is the same list.
+    private static let fallbackPrices: [String: Price] = [
+        "claude-fable-5-2": perMillion(8, 40, 0.2),
+        "claude-fable-5-1": perMillion(10, 50, 0.25),
+        "claude-fable-5": perMillion(10, 50, 1),
+        "claude-mythos-5-2": perMillion(8, 40, 0.2),
+        "claude-mythos-5-1": perMillion(10, 50, 0.25),
+        "claude-mythos-5": perMillion(10, 50, 1),
+        "claude-opus-5-5": perMillion(4, 20, 0.2),
+        "claude-opus-5": perMillion(5, 25, 0.5),
+        "claude-opus-4-8": perMillion(5, 25, 0.5),
+        "claude-opus-4-7": perMillion(5, 25, 0.5),
+        "claude-opus-4-6": perMillion(5, 25, 0.5),
+        "claude-opus-4-5": perMillion(5, 25, 0.5),
+        "claude-sonnet-5-5": perMillion(2, 10, 0.1),
+        "claude-sonnet-5": perMillion(2, 10, 0.2),
+        "claude-sonnet-4-6": perMillion(3, 15, 0.3),
+        "claude-sonnet-4-5": perMillion(3, 15, 0.3),
+        "claude-haiku-5-5": perMillion(0.1, 0.5, 0.01),
+        "claude-haiku-4-5": perMillion(1, 5, 0.1),
+        "claude-opus-4-1": perMillion(15, 75, 1.5),
+        "claude-opus-4": perMillion(15, 75, 1.5),
+        "claude-sonnet-4": perMillion(3, 15, 0.3),
+        "claude-3-7-sonnet": perMillion(3, 15, 0.3),
+        "claude-3-5-sonnet": perMillion(3, 15, 0.3),
+        "claude-3-5-haiku": perMillion(0.8, 4, 0.08),
+        "claude-3-opus": perMillion(15, 75, 1.5),
+    ]
+
+    private static func perMillion(_ input: Double, _ output: Double, _ cacheRead: Double) -> Price {
+        Price(
+            input: input / 1e6,
+            output: output / 1e6,
+            cacheRead: cacheRead / 1e6,
+            cacheWrite: input * 1.25 / 1e6,
+            cacheWrite1h: input * 2 / 1e6
+        )
     }
 
     // MARK: - Prices
