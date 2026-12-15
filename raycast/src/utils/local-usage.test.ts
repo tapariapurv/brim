@@ -71,3 +71,10 @@ it("prices Claude models when the table can't be downloaded", async () => {
   fetchMock.mockRestore();
   expect(priceFor("claude-haiku-4-5-20251001", table)?.output).toBeCloseTo(5e-6, 12);
 });
+
+it("prices retired Claude models the downloaded table has dropped", () => {
+  const table = { "claude-opus-4-5": { input: 1, output: 1 } };
+  expect(priceFor("claude-opus-4-1-20250805", table)?.output).toBeCloseTo(75e-6, 12);
+  expect(priceFor("claude-sonnet-4-20250514", table)?.output).toBeCloseTo(15e-6, 12);
+  expect(priceFor("claude-opus-4-5-20251101", table)?.output).toBe(1);
+});
