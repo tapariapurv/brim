@@ -3,6 +3,15 @@
     <channel>
         <title>Brim</title>
         <item>
+            <title>0.2.3</title>
+            <pubDate>Tue, 15 Dec 2026 19:37:00 +0530</pubDate>
+            <sparkle:version>863</sparkle:version>
+            <sparkle:shortVersionString>0.2.3</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://github.com/tapariapurv/brim/releases/download/v0.2.3/Brim-0.2.3.dmg" length="8935306" type="application/octet-stream" sparkle:edSignature="gKelFcYeR+Kf0JPZlahj24skfIbfq2KgQusCnmWinJ32SoWAj6YHR/3GFJ91/0b++f8DqpLXJ+mmD/A5WuwKCg=="/>
+        </item>
+        <item>
             <title>0.2.2</title>
             <pubDate>Fri, 04 Dec 2026 11:43:47 +0530</pubDate>
             <sparkle:version>858</sparkle:version>
@@ -19,15 +28,6 @@
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
             <enclosure url="https://github.com/tapariapurv/brim/releases/download/v0.2.1/Brim-0.2.1.dmg" length="8926226" type="application/octet-stream" sparkle:edSignature="0hVmAZEyPMd28rQ1yQ/pN7wAGqekWfDRYgsfeLEPHMWnRP0rWlVsvqd0P3Qc2Mz2tHLPdVl95DEj+0Yyy1fzDg=="/>
-        </item>
-        <item>
-            <title>0.2.0</title>
-            <pubDate>Fri, 06 Nov 2026 10:05:21 +0530</pubDate>
-            <sparkle:version>841</sparkle:version>
-            <sparkle:shortVersionString>0.2.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/tapariapurv/brim/releases/download/v0.2.0/Brim-0.2.0.dmg" length="8895934" type="application/octet-stream" sparkle:edSignature="VxnSbsONNx4mbKTzD8Pmx7ngROby/QmGrKMLnBC1BeUE0vDFPlgnEgbq7Df/RJZnlmslvd9mTFA4rUEAh56SAA=="/>
         </item>
     </channel>
 </rss>
