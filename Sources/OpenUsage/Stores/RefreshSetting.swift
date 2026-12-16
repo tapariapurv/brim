@@ -19,4 +19,6 @@ enum RefreshSetting {
 
     static let secondaryReadInterval: TimeInterval = 60 * 60
     static let forcedResetGrantsMinimumAge: TimeInterval = 15 * 60
+    /// Failed requests count against `ClaudeSession.hourlyBudget`, so this stays well above the refresh interval.
+    static let unreachableResetGrantsRetry: TimeInterval = 15 * 60
 }

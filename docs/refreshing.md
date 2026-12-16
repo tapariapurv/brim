@@ -23,7 +23,8 @@ Usage is read on every refresh. These reads happen at most once an hour, and on 
 
 - The plan name, and Cursor's membership.
 - ChatGPT's reset credits. The count still updates every refresh.
-- Claude's reset grants. ⌘R rereads them only after 15 minutes.
+- Claude's reset grants. ⌘R rereads them only after 15 minutes. If Anthropic can't be reached, the
+  last count stays and Brim tries again after 15 minutes.
 
 Usage history:
 

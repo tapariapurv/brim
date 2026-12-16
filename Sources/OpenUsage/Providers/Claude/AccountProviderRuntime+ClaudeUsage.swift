@@ -136,7 +136,9 @@ extension AccountProviderRuntime {
     }
 
     func claudeResetsLine(_ session: ClaudeSession) -> MetricLine? {
-        guard let check = session.resetGrants.check else { return claude.restoredResets }
+        guard let check = session.resetGrants.check, check.answered else {
+            return claude.restoredResets.map { ClaudeResetGrantStatus.droppingExpired($0, now: now()) }
+        }
         return check.status?.line(now: now())
     }
 }

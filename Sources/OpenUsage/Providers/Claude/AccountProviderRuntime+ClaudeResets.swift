@@ -3,6 +3,8 @@ import Foundation
 struct ClaudeResetGrantsCheck {
     var checkedAt: Date
     var status: ClaudeResetGrantStatus?
+    /// False until Anthropic answers one check; the row saved before launch stands until then.
+    var answered = true
 }
 
 struct ClaudeResetGrantsState {
@@ -42,11 +44,18 @@ extension AccountProviderRuntime {
             }
         } catch {
             guard !Task.isCancelled, session.resetGrants.claimEpoch == epoch else { return }
+            // Often just a Mac waking or starting before its network is up, so don't wait out the hour.
+            let retryAfter = RefreshFailure(error: error).kind == .unreachable
+                ? RefreshSetting.unreachableResetGrantsRetry : RefreshSetting.secondaryReadInterval
             AppLog.warn(
                 LogTag.plugin("claude"),
-                "\(account.cardID) reset grants lookup failed; retrying in an hour: \(error.localizedDescription)"
+                "\(account.cardID) reset grants lookup failed; retrying in \(Int(retryAfter / 60)) minutes: \(error.localizedDescription)"
             )
-            session.resetGrants.check = ClaudeResetGrantsCheck(checkedAt: now, status: previous?.status)
+            session.resetGrants.check = ClaudeResetGrantsCheck(
+                checkedAt: now.addingTimeInterval(retryAfter - RefreshSetting.secondaryReadInterval),
+                status: previous?.status,
+                answered: previous?.answered ?? false
+            )
         }
     }
 

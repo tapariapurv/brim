@@ -60,6 +60,13 @@ struct ClaudeResetGrantStatus: Equatable, Sendable {
 
     static let lineLabel = "Rate Limit Resets"
 
+    static func droppingExpired(_ line: MetricLine, now: Date) -> MetricLine {
+        guard case .values(let label, var values, let expiries) = line, !values.isEmpty else { return line }
+        let live = expiries.filter { $0 > now }
+        values[0].number = max(0, values[0].number - Double(expiries.count - live.count))
+        return .values(label: label, values: values, expiriesAt: live)
+    }
+
     func line(now: Date) -> MetricLine {
         var count = 0
         var expiries: [Date] = []

@@ -299,6 +299,40 @@ final class ClaudeRequestCadenceTests: XCTestCase {
         XCTAssertEqual(kinds(http).filter { $0 == "grants" }.count, 2, "a failed read waits for the next hour")
     }
 
+    func testAnOfflineLaunchKeepsTheSavedResetsAndRetriesSoon() async throws {
+        let clock = TestClock(Self.start)
+        let offline = TestSwitch(true)
+        let http = Self.anthropic(grants: {
+            if offline.value { throw URLError(.notConnectedToInternet) }
+            return Self.grants(resetsLeft: 2)
+        })
+        let runtime = try makeRuntime(http: http, clock: clock)
+        let deadline = Self.start.addingTimeInterval(10 * 60)
+        let saved = ProviderSnapshot(
+            providerID: runtime.provider.id, displayName: runtime.provider.displayName,
+            lines: [.values(
+                label: ClaudeResetGrantStatus.lineLabel,
+                values: [MetricValue(number: 2, kind: .count, label: "available")],
+                expiriesAt: [deadline, Self.farFuture]
+            )]
+        )
+        runtime.restore(saved)
+
+        let failed = await runtime.refreshHourlyReads(of: saved)
+        XCTAssertEqual(resetsAvailable((failed ?? saved).lines), 2, "a failed first check keeps the saved row")
+
+        offline.value = false
+        clock.set(Self.start.addingTimeInterval(11 * 60))
+        let shown = try await runtime.refresh().get()
+        XCTAssertEqual(resetsAvailable(shown.lines), 1, "a saved reset still expires")
+        _ = await runtime.refreshHourlyReads(of: shown)
+        XCTAssertEqual(kinds(http).filter { $0 == "grants" }.count, 1)
+
+        clock.set(Self.start.addingTimeInterval(RefreshSetting.unreachableResetGrantsRetry))
+        let recovered = await runtime.refreshHourlyReads(of: shown)
+        XCTAssertEqual(resetsAvailable(recovered?.lines ?? []), 2)
+    }
+
     func testEachLoginReadsItsOwnGrants() async throws {
         let clock = TestClock(Self.start)
         let http = RoutingHTTPClient { request in
@@ -354,13 +388,13 @@ final class ClaudeRequestCadenceTests: XCTestCase {
     }
 
     private nonisolated static func anthropic(
-        grants: @escaping @Sendable () -> HTTPResponse = { grants(resetsLeft: 1) },
+        grants: @escaping @Sendable () throws -> HTTPResponse = { grants(resetsLeft: 1) },
         claim: @escaping @Sendable () -> HTTPResponse = { HTTPResponse(statusCode: 500, headers: [:], body: Data()) }
     ) -> RoutingHTTPClient {
         RoutingHTTPClient { request in
             switch request.url.path {
             case "/api/oauth/usage":
-                return request.isClaudeResetGrantsCheck ? grants() : usage()
+                return request.isClaudeResetGrantsCheck ? try grants() : usage()
             case "/api/oauth/profile":
                 return .json(#"{"account":{"uuid":"acct"},"organization":{"uuid":"\#(orgUUID)","organization_type":"claude_max"}}"#)
             case "/api/organizations/\(orgUUID)/reset_rate_limits":
