@@ -38,7 +38,7 @@ Anthropic allows about 30 usage requests an hour per account, shared with Claude
 
 ## Raycast
 
-The [Claude Usage Limits](raycast/) extension shows the same limits in Raycast. Type `cc` to open it.
+The [Brim](raycast/) extension shows the same limits in Raycast. Type `cc` to open it.
 
 ## Building
 
